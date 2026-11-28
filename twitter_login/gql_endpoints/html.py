@@ -7,9 +7,9 @@ from bs4 import BeautifulSoup
 INITIAL_STATE_PATTERN = re.compile(r'window.__INITIAL_STATE__')
 SCRIPTS_LOADED_PATTERN = re.compile(r'window.__SCRIPTS_LOADED__')
 JSON_PATTERN = re.compile(r'window\.__INITIAL_STATE__\s*=\s*({.*?});')
-MAINJS_URL_PATTERN = re.compile(r'src="(https://[^"]*/)(main\.[a-f0-9]{7}a\.js)"')
+MAINJS_URL_PATTERN = re.compile(r'src="(https://[^"]*/)(main\.[a-f0-9]+a\.js)"')
 # JS_HASH_MAPPING_PATTERN = re.compile(r'"\."\+(\{.+?\})\[\w\]\+"a\.js"')
-ID_TO_NAME_OBJECT_PATTERN = re.compile(r'e=>""\+\(\((\{.+?\})\)')
+ID_TO_NAME_OBJECT_PATTERN = re.compile(r'e=>\(\((\{.+?\})\)')
 ID_TO_HASH_OBJECT_PATTERN = re.compile(r'"\."\+\((\{.+\})\)')
 
 

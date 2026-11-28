@@ -66,11 +66,9 @@ class AuthManager:
             'https://x.com/i/jf/onboarding/web',
             headers_config=HeadersConfig.initial_html()
         )
-        html = response.text
-        guest_token_match = re.search(r'gt=([0-9]+);', html)
-        if not guest_token_match:
-            raise ValueError('guest token not found in html.')
-        guest_token = guest_token_match.group(1)
+        guest_token = response.cookies.get('gt')
+        if not guest_token:
+            raise ValueError('guest token not found in response cookies.')
         self.http.cookies.set('gt', guest_token, COOKIES_DOMAIN)
 
     async def login_with_cookies(self, cookies: dict, validate_cookies: bool):

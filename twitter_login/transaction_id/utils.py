@@ -81,7 +81,7 @@ def handle_x_migration(session):
 
 async def handle_x_migration_async(session):
     # for httpx -> session = httpx.AsyncClient(headers=generate_headers())
-    response = await session.request(method="GET", url="https://x.com")
+    response = await session.request(method="GET", url="https://x.com/i/jf/")
     home_page = bs4.BeautifulSoup(response.content, 'html.parser')
     migration_redirection_url = get_migration_url(response=home_page)
     if migration_redirection_url:

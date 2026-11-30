@@ -1,8 +1,6 @@
-from dataclasses import dataclass
-from typing import ClassVar
+from dataclasses import dataclass, field
 
 from .base import model
-from .lazy import Lazy
 from .media import Media
 
 
@@ -68,15 +66,30 @@ class Mention:
 
 @dataclass(repr=False, slots=True)
 class TweetEntitiesMixin:
-    urls: ClassVar[list[URL]] = Lazy(URL)
-    hashtags: ClassVar[list[Hashtag]] = Lazy(Hashtag)
-    symbols: ClassVar[list[Symbol]] = Lazy(Symbol)
-    mentions: ClassVar[list[Mention]] = Lazy(Mention)
-    media: ClassVar[list[Media]] = Lazy(Media, kwargs_factory=lambda x: {'client': x._client})
+    urls: list[URL] = field(init=False)
+    hashtags: list[Hashtag] = field(init=False)
+    symbols: list[Symbol] = field(init=False)
+    mentions: list[Mention] = field(init=False)
+    media: list[Media] = field(init=False)
 
-    def _set_sources_from_entities(self, entities: dict):
-        self.urls = entities.get('urls', [])
-        self.hashtags = entities.get('hashtags', [])
-        self.symbols = entities.get('symbols', [])
-        self.mentions = entities.get('user_mentions', [])
-        self.media = entities.get('media', [])
+    def _init_entities(self, entities: dict):
+        self.urls = [
+            URL._from_payload(p)
+            for p in entities.get('urls', [])
+        ]
+        self.hashtags = [
+            Hashtag._from_payload(p)
+            for p in entities.get('hashtags', [])
+        ]
+        self.symbols = [
+            Symbol._from_payload(p)
+            for p in entities.get('symbols', [])
+        ]
+        self.mentions = [
+            Mention._from_payload(p)
+            for p in entities.get('user_mentions', [])
+        ]
+        self.media = [
+            Media._from_payload(p, self._client)
+            for p in entities.get('media', [])
+        ]

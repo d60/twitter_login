@@ -25,7 +25,7 @@ class Endpoint:
         if names is None:
             return
         return {
-            name: self.feature_switches.get(name)
+            name: self.feature_switches.get(name, False)
             for name in names
         }
 
@@ -53,7 +53,10 @@ class GQLState:
 
     def update_endpoints(self, endpoint_dicts: list[GQLEndpointDict]) -> None:
         for endpoint_dict in endpoint_dicts:
-            self.endpoints[endpoint_dict['operationName']] = Endpoint(**endpoint_dict, feature_switches=self.feature_switches)
+            self.endpoints[endpoint_dict['operationName']] = Endpoint(
+                **endpoint_dict,
+                feature_switches=self.feature_switches
+            )
 
     def update_feature_switches(self, feature_switches_dict: dict):
         self.feature_switches.update(feature_switches_dict)

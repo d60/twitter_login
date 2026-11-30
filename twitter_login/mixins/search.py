@@ -7,7 +7,7 @@ from ..pagination import PaginatedResult, PaginationContext
 from ..parsers import (
     get_cursors_from_entries,
     get_cursors_from_replace_entries,
-    get_instructions,
+    get_grouped_instructions,
     group_entries,
     handle_response_errors,
     parse_entries
@@ -63,8 +63,9 @@ class SearchMixin(BaseMixin):
         payload = response.json()
         handle_response_errors(payload)
 
-        instructions = get_instructions(
-            payload, 'data', 'search_by_raw_query', 'search_timeline', 'timeline', 'instructions'
+        instructions = get_grouped_instructions(
+            payload, 'data', 'search_by_raw_query',
+            'search_timeline', 'timeline', 'instructions'
         )
 
         if InstructionType.TIMELINE_ADD_ENTRIES not in instructions:

@@ -1,3 +1,7 @@
+"""
+This module provides response parsing utilities.
+"""
+
 from collections import defaultdict
 from functools import wraps
 from logging import getLogger
@@ -9,8 +13,6 @@ from .utils import optional_chaining
 
 logger = getLogger(__name__)
 
-# Response parser utilities
-
 
 def entry_id_to_type(entry_id: str) -> str:
     # tweet-00000000 -> tweet
@@ -18,12 +20,8 @@ def entry_id_to_type(entry_id: str) -> str:
     return entry_id.rsplit('-', 1)[0]
 
 
-def get_instructions(response: dict, *path_to_instructions) -> dict[str, list[dict]]:
-    """
-    Extracts instructions from a response dictionary and groups them by type.
-    path_to_instructions:
-        A sequence of keys to navigate to the instructions.
-    """
+def get_grouped_instructions(response: dict, *path_to_instructions) -> dict[str, list[dict]]:
+    # Extracts instructions from a response dictionary and groups them by type.
     instructions = optional_chaining(response, *path_to_instructions)
     if not instructions:
         raise ValueError('instructions not found in response.')
@@ -111,13 +109,12 @@ def get_cursors_from_replace_entries(replace_entry_instructions):
 
     return cursor_top, cursor_bottom
 
-# Entries parsers
-# @register_parser('entry-type') registers a parser for 'entry-type'.
 
 parsers = {}
 
 
-def register_parser(type: str):
+def parser(type: str):
+    # decorator to add a parser
     def deco(f):
         @wraps(f)
         def wrapper(*args, **kwargs):
@@ -139,7 +136,7 @@ def _parse_tweet_base(client, payload):
     return Tweet._from_payload(payload, client)
 
 
-@register_parser('tweet')
+@parser('tweet')
 def parse_tweet(client, entry):
     payload = optional_chaining(
         entry, 'content', 'itemContent', 'tweet_results', 'result'
@@ -147,31 +144,30 @@ def parse_tweet(client, entry):
     return _parse_tweet_base(client, payload)
 
 
-@register_parser('search-grid-0-tweet')
+@parser('search-grid-0-tweet')
 def parse_search_grid_0_tweet(client, entry):
-    # media searching result
+    # parses media searching result
     payload = optional_chaining(
         entry, 'item', 'itemContent', 'tweet_results', 'result'
     )
     return _parse_tweet_base(client, payload)
 
 
-@register_parser('user')
+@parser('user')
 def parse_user(client, entry):
     payload = optional_chaining(
         entry, 'content', 'itemContent', 'user_results', 'result'
     )
     if not payload:
-        logger.warning('Failed to parse a user entry. User data not found.')
+        logger.warning(f'Failed to parse a user entry. User data not found. {entry}')
     return User._from_payload(payload, client)
 
 
 def parse_entries(client, entries):
     """
     Parses entries list.
-    Yields parsed etry object.
+    Yields parsed entry object.
     """
-
     for entry in entries:
         entry_id = entry.get('entryId')
         if not entry_id:

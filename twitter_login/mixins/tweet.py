@@ -1,7 +1,7 @@
+from ..api_utils import handle_response_errors
 from ..enums import BatchCompose, ConversationControl
 from ..models.tweet import Tweet
 from ..models.uploaded_media import UploadedMedia
-from ..parsers import handle_response_errors
 from ..utils import optional_chaining
 from .base import BaseMixin
 

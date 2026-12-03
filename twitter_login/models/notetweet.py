@@ -1,7 +1,13 @@
+from __future__ import annotations
+
 import base64
+from typing import TYPE_CHECKING
 
 from .base import model
-from .tweet_entities import TweetEntitiesMixin
+from .tweet_entities import TweetEntitiesMixin, create_entities
+
+if TYPE_CHECKING:
+    from ..client import Client
 
 
 @model(reprs='id')
@@ -10,13 +16,14 @@ class NoteTweet(TweetEntitiesMixin):
     id_base64: str
 
     @classmethod
-    def _from_payload(cls, payload: dict):
+    def _from_payload(cls: type['NoteTweet'], payload: dict, client: Client):
+        entities_data = payload.get('entity_set', {})
+        entities = create_entities(entities_data, client)
         instance = cls(
+            **entities,
             text=payload.get('text'),
             id_base64=payload.get('id')
         )
-        entity_set = payload.get('entity_set', {})
-        instance._init_entities(entity_set)
         return instance
 
     @property

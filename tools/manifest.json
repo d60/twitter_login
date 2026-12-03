@@ -1,0 +1,21 @@
+{
+    "name": "twitter_login browser tools",
+    "version": "1.0",
+    "description": "twitter_login browser tools",
+    "icons": {
+        "16": "icon16.png",
+        "32": "icon32.png",
+        "48": "icon48.png",
+        "128": "icon128.png"
+    },
+    "permissions": [
+        "cookies"
+    ],
+    "manifest_version": 3,
+    "action": {
+        "default_popup": "popup.html"
+    },
+    "host_permissions": [
+        "https://x.com/*"
+    ]
+}

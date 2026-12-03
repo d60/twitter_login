@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from hashlib import md5
 from typing import TYPE_CHECKING, Any, Awaitable, Callable, Generic, Iterable, Iterator, TypeVar
 
 if TYPE_CHECKING:
@@ -36,71 +35,55 @@ class PaginatedResult(Generic[T]):
         items_iter: Iterable[T],
         context: PaginationContext | None = None
     ):
-        self.__items_iter = items_iter
-        self.__context = context
+        self._items_iter = items_iter
+        self._context = context
 
-    def set_instance(self, instance: Client) -> None:
-        if not self.__context:
+    def set_client(self, instance: Client) -> None:
+        if not self._context:
             return
-        self.__context.instance = instance
+        self._context.instance = instance
 
     @property
     def previous_cursor(self) -> str | None:
-        return self.__context and self.__context.previous_cursor
+        return self._context and self._context.previous_cursor
 
     @property
     def next_cursor(self) -> str | None:
-        return self.__context and self.__context.next_cursor
+        return self._context and self._context.next_cursor
 
+    async def _page(self, cursor: str | None, **kwargs) -> PaginatedResult[T]:
+        if not cursor:
+            return self._empty()
+
+        context = self._context
+        params = {
+            **context.params,
+            **kwargs,
+            'cursor': cursor
+        }
+        return await context.method(context.instance, **params)
 
     async def previous(self, **kwargs) -> PaginatedResult[T]:
         """
-        Returns the previous page results.
+        Returns the previous page result.
         """
-        context = self.__context
-        if not context or not context.previous_cursor:
-            return self._empty()
-
-        params = {
-            **context.params,
-            **kwargs,
-            'cursor': context.previous_cursor
-        }
-        return await context.method(context.instance, **params)
+        return await self._page(self.previous_cursor, **kwargs)
 
     async def next(self, **kwargs) -> PaginatedResult[T]:
         """
-        Returns the next page results.
+        Returns the next page result.
         """
-        context = self.__context
-        if not context or not context.next_cursor:
-            return self._empty()
-
-        params = {
-            **context.params,
-            **kwargs,
-            'cursor': context.next_cursor
-        }
-        return await context.method(context.instance, **params)
+        return await self._page(self.next_cursor, **kwargs)
 
     @classmethod
     def _empty(cls):
         return cls([])
 
     def __iter__(self) -> Iterator[T]:
-        yield from self.__items_iter
+        yield from self._items_iter
 
     def __repr__(self) -> str:
-        if not self.__context:
-            return '<PaginatedResult [empty]>'
+        if not self._context:
+            return '<PaginatedResult>'
 
-        attrs = [f'for `Client.{self.__context.method.__name__}`']
-
-        previous_cursor = self.__context.previous_cursor
-        next_cursor = self.__context.next_cursor
-        if previous_cursor:
-            attrs.append(f'prev="{md5(previous_cursor.encode()).hexdigest()[:8]}"')
-        if next_cursor:
-            attrs.append(f'next="{md5(next_cursor.encode()).hexdigest()[:8]}"')
-
-        return f'<PaginatedResult {" ".join(attrs)}>'
+        return f'<PaginatedResult [{self._context.method.__name__}]>'

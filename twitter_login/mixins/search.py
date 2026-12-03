@@ -4,7 +4,7 @@ from ..enums import InstructionType, SearchTimelineProduct, SearchTimelineQueryS
 from ..models.tweet import Tweet
 from ..models.user import User
 from ..pagination import PaginatedResult, PaginationContext
-from ..parsers import (
+from ..api_utils import (
     get_cursors_from_entries,
     get_cursors_from_replace_entries,
     get_grouped_instructions,
@@ -98,7 +98,6 @@ class SearchMixin(BaseMixin):
             else:
                 raise ValueError(f'Unknown moduleEntryId "{module_type}"')
 
-
         else:
             if 'search-grid' in entries:
                 # MEDIA without a cursor
@@ -134,7 +133,7 @@ class SearchMixin(BaseMixin):
             SearchMixin.search,
             cursor_top,
             cursor_bottom,
-            # params
+            ### params
             query=query,
             product=product,
             count=count,

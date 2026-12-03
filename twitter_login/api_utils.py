@@ -24,7 +24,7 @@ def get_grouped_instructions(response: dict, *path_to_instructions) -> dict[str,
     # Extracts instructions from a response dictionary and groups them by type.
     instructions = optional_chaining(response, *path_to_instructions)
     if not instructions:
-        raise ValueError('instructions not found in response.')
+        raise ValueError('Instructions not found.')
     return group_instructions(instructions)
 
 

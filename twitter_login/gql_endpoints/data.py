@@ -1,3 +1,5 @@
+# Updated: 2026-12-03T07:24:23.028315+00:00
+
 REQUIRED_ENDPOINTS_MAPPING = {
     'shared~bundle.Birdwatch~bundle.Compose~bundle.Display~bundle.Grok~bundle.GrokDrawer~bundle.News~bundle.Ocf~bu': [
         'BirdwatchFetchOneNote',
@@ -67,12 +69,12 @@ REQUIRED_ENDPOINTS_MAPPING = {
 }
 
 BUILDTIME_HASH_MAPPING = {
-    'shared~bundle.Birdwatch~bundle.Compose~bundle.Display~bundle.Grok~bundle.GrokDrawer~bundle.News~bundle.Ocf~bu': '217f19822f370054',
-    'main': 'b886f4ed06b9dde1',
-    'shared~JetfuelWrapper~bundle.AudioSpaceDetail~bundle.AudioSpaceDiscovery~bundle.AudioSpacebarScreen~bundle.Bi': 'ccf949720883b26e',
-    'shared~broadcastClipDialog~bundle.AudioSpaceStart~bundle.Birdwatch~bundle.Compose~bundle.ComposeGrokMedia~bun': '506caba1ed2452b3',
-    'bundle.TweetEditHistory': 'c2eb5d5f370f1a23',
-    'broadcastClipDialog': '0464fd7f6dfcc1c8'
+    'shared~bundle.Birdwatch~bundle.Compose~bundle.Display~bundle.Grok~bundle.GrokDrawer~bundle.News~bundle.Ocf~bu': '1e1c0166d42f7d5c',
+    'main': '03109fd4848b721b',
+    'shared~JetfuelWrapper~bundle.AudioSpaceDetail~bundle.AudioSpaceDiscovery~bundle.AudioSpacebarScreen~bundle.Bi': '3a122cf3d103b40d',
+    'shared~broadcastClipDialog~bundle.AudioSpaceStart~bundle.Birdwatch~bundle.Compose~bundle.ComposeGrokMedia~bun': '1b531a36791e3f38',
+    'bundle.TweetEditHistory': '43952f49063c72d9',
+    'broadcastClipDialog': '16a29e7bdfc8aca5'
 }
 
 BUILDTIME_ENDPOINTS = [
@@ -3434,7 +3436,7 @@ BUILDTIME_DEFAULT_FEATURE_SWITCHES = {
     'grok_xweb_connectors_enabled': True,
     'grok_xweb_history_media_enabled': True,
     'grok_xweb_message_actions_enabled': True,
-    'grok_xweb_paid_quota_upsell_enabled': True,
+    'grok_xweb_paid_quota_upsell_enabled': False,
     'grok_xweb_skills_enabled': True,
     'grok_xweb_voice_mode_enabled': True,
     'grok_xweb_voice_personality_enabled': True,
@@ -3443,7 +3445,7 @@ BUILDTIME_DEFAULT_FEATURE_SWITCHES = {
     'live_clipping_attribution_enabled': True,
     'live_clipping_replay_enabled': False,
     'new_timeline_experiment_enabled': False,
-    'payments_auth_token_with_jwt_enabled': False,
+    'payments_auth_token_with_jwt_enabled': True,
     'payments_international_wires_enabled': True,
     'payments_posts_lpf_p2p_enabled': False,
     'payments_scheduled_payments_enabled': True,
@@ -3592,7 +3594,7 @@ BUILDTIME_DEFAULT_FEATURE_SWITCHES = {
     'rweb_xchat_scroller_rewrite_enabled': True,
     'sports_settings_enabled': True,
     'subscriptions_offers_intro_title_new_copy_enabled': False,
-    'subscriptions_upsells_home_sidebar_grok_bot_offer_black_friday': True,
+    'subscriptions_upsells_home_sidebar_grok_bot_offer_black_friday': False,
     'timeline_scroll_pointer_events_optimization': False,
     'unified_cards_destination_url_params_enabled': False,
     'video_attribution_author_id_scribe_enabled': True,
@@ -3663,5 +3665,8 @@ BUILDTIME_DEFAULT_FEATURE_SWITCHES = {
     'xchat_post_details_enabled': False,
     'xchat_realm_migration_local_key_fallback_enabled': False,
     'xchat_settings_redesign_enabled': True,
-    'xchat_swipe_to_reveal_timestamp_enabled': False
+    'xchat_swipe_to_reveal_timestamp_enabled': False,
+    'manage_store_source_app': True,
+    'responsive_web_grok_usage_limit_x_subscription_switch_enabled': False,
+    'xchat_grok_bots_claim_gating_enabled': True
 }

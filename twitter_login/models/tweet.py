@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Type
+from typing import TYPE_CHECKING
 
 from ..utils import optional_chaining, safe_convert
 from .base import model
 from .card import Card
 from .notetweet import NoteTweet
-from .tweet_entities import TweetEntitiesMixin
+from .tweet_entities import TweetEntitiesMixin, create_entities
 from .user import User
 
 if TYPE_CHECKING:
@@ -19,6 +19,8 @@ class Tweet(TweetEntitiesMixin):
     _client: Client
     #: The unique identifier of the tweet.
     id: str
+    #: The text of the tweet. Use :attr:`.full_text` to get full text.
+    text: str
     #: The state of the tweet views.
     view_count: int
     #: The count of bookmarks for the tweet.
@@ -31,8 +33,6 @@ class Tweet(TweetEntitiesMixin):
     favorite_count: int
     #: Indicates if the tweet is favorited.
     favorited: bool
-    #: The text of the tweet. Use :attr:`.full_text` to get full text.
-    text: str
     #: Indicates if the tweet is a quote tweet.
     is_quote_status: bool
     in_reply_to_screen_name: str | None
@@ -59,8 +59,8 @@ class Tweet(TweetEntitiesMixin):
     # card: Card
 
     @classmethod
-    def _from_payload(cls: Type['Tweet'], payload: dict, client: Client, user: User | None = None):
-        legacy = payload.get('legacy', {})
+    def _from_payload(cls: type['Tweet'], payload: dict, client: Client, user: User | None = None):
+        legacy: dict = payload.get('legacy', {})
         views = payload.get('views', {})
 
         if not user:
@@ -74,18 +74,22 @@ class Tweet(TweetEntitiesMixin):
         )
         note_tweet = None
         if note_tweet_data:
-            note_tweet = NoteTweet._from_payload(note_tweet_data)
+            note_tweet = NoteTweet._from_payload(note_tweet_data, client)
+
+        entities_data = legacy.get('entities', {})
+        entities = create_entities(entities_data, client)
 
         instance = cls(
             _client=client,
+            **entities,
             id=payload.get('rest_id'),
+            text=legacy.get('full_text'),
             view_count=safe_convert(views.get('count', 0), int),
             bookmark_count=legacy.get('bookmark_count'),
             bookmarked=legacy.get('bookmarked'),
             created_at=legacy.get('created_at'),
             favorite_count=legacy.get('favorite_count'),
             favorited=legacy.get('favorited'),
-            text=legacy.get('full_text'),
             is_quote_status=legacy.get('is_quote_status'),
             in_reply_to_screen_name=legacy.get('in_reply_to_screen_name'),
             in_reply_to_user_id=legacy.get('in_reply_to_user_id_str'),
@@ -101,32 +105,30 @@ class Tweet(TweetEntitiesMixin):
             note_tweet=note_tweet
         )
 
-        entities = legacy.get('entities', {})
-        instance._init_entities(entities)
-
         return instance
 
-    def __fallback_to_note(self, attr_name):
+    def _fallback_to_note(self, attr_name):
+        # Returns the attribute of the note if the tweet has a note.
         if self.note_tweet:
             return getattr(self.note_tweet, attr_name)
         return getattr(self, attr_name)
 
     @property
     def full_text(self) -> str:
-        return self.__fallback_to_note('text')
+        return self._fallback_to_note('text')
 
     @property
     def full_urls(self) -> list[URL]:
-        return self.__fallback_to_note('urls')
+        return self._fallback_to_note('urls')
 
     @property
     def full_hashtags(self) -> list[Hashtag]:
-        return self.__fallback_to_note('hashtags')
+        return self._fallback_to_note('hashtags')
 
     @property
     def full_symbols(self) -> list[Symbol]:
-        return self.__fallback_to_note('symbols')
+        return self._fallback_to_note('symbols')
 
     @property
     def full_mentions(self) -> list[Mention]:
-        return self.__fallback_to_note('mentions')
+        return self._fallback_to_note('mentions')
